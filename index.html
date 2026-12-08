@@ -12,7 +12,7 @@
       :root {
         --bg: #f2f2f7;                     /* systemGroupedBackground */
         --card: #ffffff;                   /* secondarySystemGroupedBackground */
-        --ink: #000000;                    /* label */
+        --ink: #1d1d1f;
         --sub: rgba(60, 60, 67, 0.6);      /* secondaryLabel */
         --faint: rgba(60, 60, 67, 0.3);    /* tertiaryLabel */
         --sep: rgba(60, 60, 67, 0.29);     /* separator */
@@ -40,10 +40,11 @@
       }
       /* subtitle under the status bar (footnote, secondary) */
       .date {
-        margin: 0 0 6px;
-        font-size: 13px;
-        line-height: 18px;
-        color: var(--sub);
+        margin: 0 2px 6px;
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: #6e6e73;
       }
       /* navigation-bar search: a translucent bar that sticks, the field inside it */
       .searchbar {
@@ -169,15 +170,15 @@
       .card.open .card-head::after { transform: rotate(45deg); margin-top: -7px; }
       .card-title {
         margin: 0;
-        font-size: 17px;
-        font-weight: 400;
-        line-height: 22px;
-        letter-spacing: -0.02em;
+        font-size: 16.5px;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: 0.01em;
+        text-wrap: balance;
         word-break: normal;
         line-break: strict;
         overflow-wrap: break-word;
       }
-      .card.open .card-title { font-weight: 600; }
       .card-body-wrap {
         display: grid;
         grid-template-rows: 0fr;
@@ -186,20 +187,18 @@
       .card.open .card-body-wrap { grid-template-rows: 1fr; }
       .card-body { overflow: hidden; min-height: 0; padding: 0 16px; }
       .card.open .card-body { padding-bottom: 6px; }
-      /* body text (17 / 22) */
       .flow {
-        margin: 0;
-        font-size: 17px;
-        line-height: 25px;
-        letter-spacing: -0.02em;
+        margin: 4px 0 0;
+        font-size: 14.5px;
+        line-height: 1.85;
         color: var(--ink);
         line-break: strict;
       }
       .flow.clip {
-        max-height: calc(25px * 3);
+        max-height: calc(14.5px * 1.85 * 3);
         overflow: hidden;
-        -webkit-mask-image: linear-gradient(to bottom, #000 calc(25px * 0.9), rgba(0, 0, 0, 0.45) calc(25px * 1.6), transparent calc(25px * 2.95));
-        mask-image: linear-gradient(to bottom, #000 calc(25px * 0.9), rgba(0, 0, 0, 0.45) calc(25px * 1.6), transparent calc(25px * 2.95));
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(14.5px * 1.85 * 0.9), rgba(0, 0, 0, 0.45) calc(14.5px * 1.85 * 1.6), transparent calc(14.5px * 1.85 * 2.95));
+        mask-image: linear-gradient(to bottom, #000 calc(14.5px * 1.85 * 0.9), rgba(0, 0, 0, 0.45) calc(14.5px * 1.85 * 1.6), transparent calc(14.5px * 1.85 * 2.95));
       }
       .flow.clip.full, body.searching .flow.clip {
         max-height: none;
@@ -224,25 +223,26 @@
       .entry .tlink {
         color: var(--blue);
         text-decoration: none;
-        font-size: 15px;
-        font-weight: 400;
+        font-size: 14px;
+        font-weight: 700;
         font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
         white-space: nowrap;
         -webkit-tap-highlight-color: transparent;
       }
       .entry .tlink:active { opacity: 0.3; }
       .entry .tlink .layer {
         display: block;
-        margin-top: 2px;
-        font-size: 13px;
-        font-weight: 400;
-        color: var(--sub);
+        margin-top: 3px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #6e6e73;
+        letter-spacing: 0.06em;
       }
       .entry .txt {
         min-width: 0;
-        font-size: 15px;
-        line-height: 21px;
-        letter-spacing: -0.01em;
+        font-size: 14px;
+        line-height: 1.8;
         line-break: strict;
         overflow-wrap: break-word;
       }
