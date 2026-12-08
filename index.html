@@ -54,30 +54,67 @@
       .searchbar form {
         display: flex;
         align-items: center;
-        gap: 7px;
-        height: 37px;
-        padding: 0 14px;
-        background: var(--card);
-        border-radius: 999px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.03);
       }
-      .searchbar svg { flex: 0 0 auto; display: block; }
-      .searchbar input {
+      .searchbar .field {
+        position: relative;
         flex: 1 1 auto;
         min-width: 0;
+        height: 36px;
+        border-radius: 10px;
+        /* iOS search field fill, laid over the page colour so cards don't show through while it sticks */
+        background: linear-gradient(rgba(120, 120, 128, 0.12), rgba(120, 120, 128, 0.12)), var(--bg);
+        color: rgba(60, 60, 67, 0.6);
+      }
+      .searchbar svg { display: block; flex: 0 0 auto; }
+      .searchbar .lead { position: absolute; left: 8px; top: 10px; visibility: hidden; }
+      .searchbar .hint {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 17px;
+        pointer-events: none;
+      }
+      .searchbar input {
+        display: block;
+        width: 100%;
+        height: 36px;
         border: 0;
         outline: 0;
         background: transparent;
         font: inherit;
-        font-size: 13px;
+        font-size: 17px;
         color: var(--ink);
-        height: 37px;
-        padding: 0;
+        padding: 0 8px 0 30px;
+        border-radius: 10px;
         appearance: none;
         -webkit-appearance: none;
       }
-      .searchbar input::placeholder { color: var(--faint); }
+      .searchbar input::placeholder { color: transparent; }
       .searchbar input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+      .searchbar .cancel {
+        display: none;
+        flex: 0 0 auto;
+        /* 12px gap to the text: 4px margin + 8px padding; the page colour behind it keeps it
+           readable when the bar sticks over cards, and is invisible at the top */
+        margin-left: 4px;
+        height: 36px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--bg);
+        font: inherit;
+        font-size: 17px;
+        color: #007aff;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .searchbar.active .hint { visibility: hidden; }
+      .searchbar.active .lead { visibility: visible; }
+      .searchbar.active input::placeholder { color: rgba(60, 60, 67, 0.6); }
+      .searchbar.active .cancel { display: block; }
       .cards { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; }
       .card {
         background: var(--card);
@@ -184,8 +221,12 @@
       <p class="date">Aug 9, 2021 — Dec 1, 2026</p>
       <div class="searchbar">
         <form id="searchForm" role="search" autocomplete="off">
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="#86868b" stroke-width="1.6"/><line x1="9.6" y1="9.6" x2="13" y2="13" stroke="#86868b" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input id="searchInput" type="search" enterkeyhint="search" placeholder="メモを検索" aria-label="メモを検索" />
+          <div class="field">
+            <span class="hint" aria-hidden="true"><svg class="hicon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.7"/><line x1="10.8" y1="10.8" x2="14.8" y2="14.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>検索</span></span>
+            <svg class="lead" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.7"/><line x1="10.8" y1="10.8" x2="14.8" y2="14.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="search" enterkeyhint="search" placeholder="検索" aria-label="メモを検索" />
+          </div>
+          <button type="button" class="cancel" id="searchCancel">キャンセル</button>
         </form>
       </div>
       <div class="cards" id="cards"></div>
@@ -480,7 +521,25 @@
       }
       form.addEventListener('submit', function (e) { e.preventDefault(); runSearch(); });
       input.addEventListener('search', function () { if (!input.value) resetSearch(); });
-      input.addEventListener('input', function () { if (!input.value && searching) resetSearch(); });
+      input.addEventListener('input', function () { if (!input.value && searching) resetSearch(); setActive(); });
+
+      /* iOS look: icon and 検索 centred when idle; left-aligned with キャンセル while focused or holding text */
+      var bar = document.querySelector('.searchbar');
+      var cancel = document.getElementById('searchCancel');
+      function setActive() {
+        bar.classList.toggle('active', document.activeElement === input || !!input.value);
+      }
+      input.addEventListener('focus', setActive);
+      input.addEventListener('blur', setActive);
+      /* keep the keyboard up until the tap lands, so the button doesn't vanish under the finger */
+      cancel.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+      cancel.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      cancel.addEventListener('click', function () {
+        input.value = '';
+        if (searching) resetSearch();
+        input.blur();
+        setActive();
+      });
 
       render([]);
     </script>
