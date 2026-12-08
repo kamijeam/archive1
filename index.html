@@ -116,6 +116,15 @@
       .searchbar.active input::placeholder { color: rgba(60, 60, 67, 0.6); }
       .searchbar.active .cancel { display: block; }
       .cards { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; }
+      .count {
+        display: none;
+        margin: 14px 4px 0;
+        font-size: 13px;
+        color: var(--sub);
+        font-variant-numeric: tabular-nums;
+      }
+      body.searching .count { display: block; }
+      body.searching .cards { margin-top: 12px; }
       .card {
         background: var(--card);
         border-radius: 18px;
@@ -229,6 +238,7 @@
           <button type="button" class="cancel" id="searchCancel">キャンセル</button>
         </form>
       </div>
+      <p class="count" id="count" aria-live="polite"></p>
       <div class="cards" id="cards"></div>
       <p class="noresults" id="noresults">No matches found.</p>
     </main>
@@ -401,6 +411,7 @@
       var LAYER = { opinion_hokkiee: '見解', inside: '内部情報', firsthand: '現地情報', item: 'アイテム', collection: 'コレクション', personnel: '人事', casual: '小ネタ', biography: '人物', speculation: '推測' };
       var cardsEl = document.getElementById('cards');
       var noresultsEl = document.getElementById('noresults');
+      var countEl = document.getElementById('count');
       var openSet = {};
       var searching = false;
 
@@ -439,6 +450,7 @@
         });
         fitFlows(cardsEl);
         var visible = cardsEl.children.length;
+        countEl.textContent = searching ? visible + '件' : '';
         noresultsEl.className = 'noresults' + (searching && visible === 0 ? ' show' : '');
       }
 
@@ -501,17 +513,26 @@
       var form = document.getElementById('searchForm');
       var input = document.getElementById('searchInput');
       var currentTerms = [];
-      function runSearch() {
+      function runSearch(live) {
+        clearTimeout(liveTimer);
         var q = input.value.replace(/^\s+|\s+$/g, '');
-        if (!q) { resetSearch(); return; }
+        if (!q) { if (searching) resetSearch(); return; }
+        if (live && searching && q === currentTerms.join(' ')) return;
         currentTerms = q.split(/\s+/);
         searching = true;
         document.body.classList.add('searching');
         openSet = {};
         DATA.forEach(function (d, i) { if (cardMatches(currentTerms, i)) openSet[i] = 1; });
         render(variantsFor(currentTerms));
-        input.blur();
+        if (!live) input.blur();
       }
+      /* live: search as you type, a moment after the last key; not mid-conversion (IME) */
+      var liveTimer = null;
+      function liveSearch() {
+        clearTimeout(liveTimer);
+        liveTimer = setTimeout(function () { runSearch(true); }, 180);
+      }
+      input.addEventListener('compositionend', liveSearch);
       function resetSearch() {
         searching = false;
         currentTerms = [];
@@ -521,7 +542,11 @@
       }
       form.addEventListener('submit', function (e) { e.preventDefault(); runSearch(); });
       input.addEventListener('search', function () { if (!input.value) resetSearch(); });
-      input.addEventListener('input', function () { if (!input.value && searching) resetSearch(); setActive(); });
+      input.addEventListener('input', function (e) {
+        if (!input.value) { clearTimeout(liveTimer); if (searching) resetSearch(); }
+        else if (!e.isComposing) liveSearch();
+        setActive();
+      });
 
       /* iOS look: icon and 検索 centred when idle; left-aligned with キャンセル while focused or holding text */
       var bar = document.querySelector('.searchbar');
@@ -536,6 +561,7 @@
       cancel.addEventListener('mousedown', function (e) { e.preventDefault(); });
       cancel.addEventListener('click', function () {
         input.value = '';
+        clearTimeout(liveTimer);
         if (searching) resetSearch();
         input.blur();
         setActive();
